@@ -1,0 +1,29 @@
+name: ChatFixPlugin
+description: Local, world and global chat modes with per-player prefixes, postfixes and radii.
+version: '${version}'
+
+main: net.dvmn2.chatfixplugin.ChatFixPlugin
+api-version: '1.21'
+load: POSTWORLD
+
+authors: [ DVMN2 ]
+
+permissions:
+  chatfix.admin:
+    description: Use /chatfix to manage chat modes, formats and radii
+    default: op
+    children:
+      chatfix.reload: true
+      chatfix.seehidden: true
+  chatfix.reload:
+    description: Use /chatfix reload
+    default: op
+  chatfix.seehidden:
+    description: See {hidden} fragments of chat messages
+    default: op
+  chatfix.item:
+    description: Use [item] in chat
+    default: true
+  chatfix.inv:
+    description: Use [inv] in chat
+    default: true

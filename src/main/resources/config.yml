@@ -1,0 +1,41 @@
+# Chat modes are selected by the beginning of a message:
+#   (no prefix) - local chat: players of the sender's world within the local radius
+#   "!"         - world chat: players of the sender's world (radius 0 = the whole world)
+#   "!!"        - global chat: every online player
+#
+# Fragments written as {text} are visible only to the sender and to players
+# with the chatfix.seehidden permission.
+# Keywords [item] and [inv] show the held item and a clickable inventory snapshot.
+#
+# Most keys below can be changed in game with /chatfix; the file is updated automatically.
+
+settings:
+  # Plugin message language: "ru", "en" or "auto".
+  # "auto" uses the player's client locale; the console always gets English.
+  language: auto
+
+  # Enables local chat (messages without a prefix).
+  # Command: /chatfix localchat <on|off>. Default: true.
+  local-chat-enabled: true
+
+  # Local chat radius in blocks (1..1000000).
+  # Command: /chatfix localradius <blocks>. Default: 15.0.
+  local-radius-blocks: 15.0
+
+  # Enables world chat ("!message").
+  # Command: /chatfix worldchat <on|off>. Default: true.
+  world-chat-enabled: true
+
+  # World chat radius in blocks (0..1000000). 0 means the whole world.
+  # Command: /chatfix worldradius <blocks>. Default: 0.0.
+  world-radius-blocks: 0.0
+
+  # Enables global chat ("!!message").
+  # Command: /chatfix globalchat <on|off>. Default: true.
+  global-chat-enabled: true
+
+  # What happens when a player writes to a disabled chat mode:
+  #   true  - the player is told that the mode is disabled;
+  #   false - the message, including the leading "!" or "!!", goes to local chat silently.
+  # Command: /chatfix feedback <on|off>. Default: true.
+  feedback-enabled: true
