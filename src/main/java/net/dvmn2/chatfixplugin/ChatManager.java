@@ -23,7 +23,8 @@ import java.util.regex.Pattern;
  * no prefix is local chat, "!" is world chat, "!!" is global chat. Whether a mode is enabled
  * and its radius come from the sender's own profile, falling back to config.yml.
  * Fragments written as {text} are visible only to the sender and to players with
- * {@link Permissions#SEE_HIDDEN}. The console receives every message.
+ * {@link Permissions#SEE_HIDDEN}. Players who cannot see the sender (vanish) get nothing.
+ * The console receives every message.
  * All methods must be called from the main thread.
  */
 public final class ChatManager {
@@ -111,6 +112,10 @@ public final class ChatManager {
         console.sendMessage(placeholders.apply(adminFormatted, snapshot, console));
 
         for (Player viewer : recipients(sender, route.mode(), profile)) {
+            // A vanished sender must stay unknown to players who cannot see them.
+            if (!viewer.canSee(sender)) {
+                continue;
+            }
             if (viewer == sender || viewer.hasPermission(Permissions.SEE_HIDDEN)) {
                 viewer.sendMessage(placeholders.apply(adminFormatted, snapshot, viewer));
             } else if (!parsed.publicText().isEmpty()) {
