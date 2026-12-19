@@ -29,7 +29,7 @@ public final class ChatFixPlugin extends JavaPlugin {
         ChatPlaceholders placeholders = new ChatPlaceholders();
         ChatManager chatManager = new ChatManager(this, data, settings::get, placeholders);
 
-        getServer().getPluginManager().registerEvents(new ChatListener(this, chatManager), this);
+        getServer().getPluginManager().registerEvents(new ChatListener(chatManager), this);
         getServer().getPluginManager().registerEvents(new JoinListener(data), this);
         getServer().getPluginManager().registerEvents(new InventoryPreviewListener(), this);
 

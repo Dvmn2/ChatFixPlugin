@@ -11,7 +11,7 @@ Paper plugin that splits chat into local, world and global modes. Administrators
 - Settings for players who have never joined (`/chatfix offline`); they apply on the first join.
 - Hidden fragments: text in `{braces}` is visible only to the sender and to players with `chatfix.seehidden`.
 - `[item]` shows the held item with its tooltip; `[inv]` is a clickable label that opens a read-only snapshot of the sender's inventory.
-- Every message is also written to the server console.
+- Every message is also written to the server console, including hidden fragments.
 - Messages in Russian and English.
 
 ## Requirements
@@ -113,7 +113,7 @@ None.
 ## Troubleshooting
 - **Colours with `&` do not work.** Prefixes and postfixes use MiniMessage, for example `<gold>` instead of `&6`.
 - **A prefix with spaces is rejected or cut.** Put the whole value in quotes: `"<gold>[VIP] "`.
-- **Another chat plugin does not show its formatting.** ChatFixPlugin takes over chat delivery and cancels the original chat event, so plugins that only format the chat event are bypassed. Use ChatFixPlugin's prefixes and postfixes instead.
+- **Another chat plugin does not show its formatting.** ChatFixPlugin replaces the chat format, so formatting set by other plugins on the chat event is not used. Use ChatFixPlugin's prefixes and postfixes instead. Plugins that filter, ignore or log chat keep working.
 - **`[item]` or `[inv]` is not replaced.** The sender needs `chatfix.item` or `chatfix.inv`. `[inv]` stops working for a message 30 minutes after it was sent.
 - **A player cannot write to a mode.** Check `settings.*-chat-enabled`, the player's own `enabled` override (`/chatfix set <player> <mode> enabled default` removes it) and `settings.feedback-enabled`.
 - **Edits to `config.yml` have no effect.** Run `/chatfix reload`.

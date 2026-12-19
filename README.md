@@ -27,7 +27,7 @@ net.dvmn2.chatfixplugin
 ├── Lang                      ru/en MiniMessage message templates
 ├── Permissions               permission node constants
 ├── command/ChatFixCommand    /chatfix Brigadier command tree
-├── listener/ChatListener     AsyncChatEvent entry point
+├── listener/ChatListener     AsyncChatEvent (text cleaning) and ChatEvent (routing, renderer) entry points
 ├── listener/JoinListener     remembers player names, applies pending settings
 ├── gui/InventoryPreview      captures an inventory and opens the read-only window
 ├── gui/InventoryPreviewHolder, gui/InventoryPreviewListener   mark and protect the window
@@ -39,13 +39,13 @@ net.dvmn2.chatfixplugin
 | Class | Responsibility |
 |---|---|
 | `ChatFixPlugin` | wiring and enable/disable order only; no business logic |
-| `ChatManager` | picks the mode, applies per-player overrides, builds the component, chooses recipients, sends to the console |
+| `ChatManager` | picks the mode, applies per-player overrides, builds the component, narrows the viewers of the chat event and returns its renderer |
 | `ChatDataManager` | the only owner of per-player state; main thread only (except `getKnownNames()`) |
 | `ChatDataStore` | reads and atomically writes `chatdata.yml`; may be called from any thread |
 | `SettingsManager` | the only writer of `config.yml`; publishes a new `ChatFixSettings` after every change |
 
 Threading:
-- `AsyncChatEvent` is received on an async thread. `ChatListener` cancels it, copies the plain text and hands the message to the main thread. Everything after that (data access, inventory snapshots, delivery) runs on the main thread.
+- `AsyncChatEvent` is received on an async thread. `ChatListener` only does pure work there: it removes the mode prefix and the `{hidden}` fragments from the message and keeps the original text in a placeholder renderer. Paper then fires the synchronous `ChatEvent` on the main thread, where everything else happens (data access, inventory snapshots, choosing viewers, the renderer).
 - Disk writes of `chatdata.yml` run asynchronously from an immutable `ChatDataSnapshot`.
 - `ChatDataManager.getKnownNames()` returns an immutable volatile snapshot and is safe for Brigadier suggestion threads.
 - `SettingsManager.get()` reads a volatile snapshot.
@@ -94,7 +94,7 @@ Rules:
 - When a player joins, `pending.<name>` is merged into `players.<uuid>` (fields of the pending entry win) and removed.
 
 ## Conventions and constraints
-- Chat is delivered manually: `ChatListener` cancels `AsyncChatEvent` at `HIGH` and sends the messages itself. Consequences: other plugins see a cancelled event, chat is not signed and cannot be reported, and the console receives a copy of every message explicitly. This is needed because `[item]` and `[inv]` read the inventory, which is allowed on the main thread only.
+- The chat event is never taken away from other plugins: it is cancelled only when a message is not delivered at all (empty text, disabled mode with feedback). Viewers are only removed from the audience the event already has, so ignore lists and mutes of other plugins keep working, and the console stays a viewer. Plugins that observe the event (logging, bridges) see the cleaned text, without the prefix and the hidden fragments. The renderer is replaced, so formatting set by other plugins is not used; messages are rendered as unsigned content and cannot be reported. The work is split over two events because `[item]`, `[inv]` and the radius read players and inventories, which is allowed on the main thread only.
 - Message text from players is inserted with `Placeholder.unparsed("message", ...)`; it is never parsed as MiniMessage or legacy codes. Only prefix and postfix are parsed, and only administrators can set them.
 - Prefix and postfix are parsed together with the message template (`prefix + <message> + postfix`), so an unclosed tag such as `<gray>` in a prefix also colors the message. The tags `<player>` and `<message>` are available in prefixes and postfixes.
 - Recipients for whom `Player#canSee(sender)` is `false` (vanished sender) get nothing.
